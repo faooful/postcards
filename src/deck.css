@@ -9,10 +9,6 @@ body.deck-active { overflow: hidden; }
 .deck-header #deck-count { color: #888; font-size: .72em; }
 .deck-header h1 { max-width: 24em; }
 .deck-sub { color: #777; font-size: .8em; margin-top: .2em; max-width: 30em; }
-.deck-switch { display: flex; gap: .8rem; }
-.deck-switch button { background: none; border: 0; padding: 4px 0; font-size: .8em; color: #777; cursor: pointer; }
-.deck-switch button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
-.deck-switch button[aria-pressed="true"] { color: #191919; text-decoration: underline; text-underline-offset: .2em; }
 
 .wheel { position: absolute; inset: 0; touch-action: none; cursor: grab; outline: none; transition: filter 380ms ease, opacity 380ms ease, transform 380ms ease; }
 .wheel.dragging { cursor: grabbing; }
@@ -78,8 +74,7 @@ body.is-open .deck-caption, body.is-open .deck-hint { opacity: 0; }
 .is-moving .scene-motion { animation-play-state: running; }
 @media (max-width: 640px) {
   .deck-view { font-size: 16px; }
-  .deck-switch button { min-height: 44px; font-size: 16px; }
-  .deck-header { padding: 10px 18px; gap: 1em; align-items: center; }
+  .deck-header { padding: 10px 18px; gap: 1em; align-items: center; min-height: 64px; }
   .deck-sub { display: none; }
   .deck-caption { bottom: 64px; }
 }
@@ -99,4 +94,20 @@ html[data-switch="to-deck"]::view-transition-new(root) { animation: switch-deck-
 @keyframes switch-deck-arrive { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html[data-switch]::view-transition-old(root), html[data-switch]::view-transition-new(root) { animation: none; }
+}
+
+/* The Deck/List switch sits outside both views, in the same top-right spot,
+   and keeps still while the views trade places. */
+.view-toggle { position: absolute; top: 22px; right: 24px; z-index: 10; display: flex; gap: .9rem; font-family: Georgia, 'Times New Roman', serif; view-transition-name: view-toggle; }
+html[data-view="deck"] .view-toggle { position: fixed; }
+.view-toggle button { font: inherit; font-size: 16px; line-height: 1.35; color: #777; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { color: #191919; text-decoration: underline; text-underline-offset: .2em; }
+.view-toggle button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+::view-transition-group(view-toggle) { animation: none; }
+::view-transition-old(view-toggle) { display: none; }
+::view-transition-new(view-toggle) { animation: none; }
+@media (max-width: 760px) {
+  .view-toggle { top: 10px; right: 18px; }
+  .view-toggle button { min-height: 44px; }
+  .collection { padding-top: 64px !important; }
 }
