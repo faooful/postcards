@@ -222,9 +222,18 @@ function fromWheel(i: number, spin: number) {
   return `translate(${x - innerWidth / 2}px, ${y - innerHeight / 2}px) rotate(${angle}deg) scale(${scale}) rotateY(${spin}deg)`;
 }
 const ease = 'cubic-bezier(.2, .9, .25, 1)';
+// Show only the face that points at the viewer. backface-visibility alone is
+// unreliable when a face holds animated SVG layers (Safari draws them mirrored).
+function updateFacing() {
+  const m = new DOMMatrix(getComputedStyle(card3d).transform === 'none' ? undefined : getComputedStyle(card3d).transform);
+  card3d.dataset.facing = m.m33 >= 0 ? 'front' : 'back';
+}
 async function animate(frames: Keyframe[], duration: number, easing = ease) {
   const anim = card3d.animate(frames, { duration: reduced ? 1 : duration, easing, fill: 'forwards' });
+  const tick = () => { updateFacing(); if (anim.playState === 'running') requestAnimationFrame(tick); };
+  tick();
   await anim.finished.catch(() => {});
+  updateFacing();
   return anim;
 }
 let lastAnim: Animation | undefined;
@@ -275,26 +284,34 @@ async function closeCard() {
   els[i].classList.remove('is-out');
   spotlight.hidden = true;
   lastAnim.cancel();
+  updateFacing();
   openIndex = -1; flipped = false; captioned = -1;
   touch();
   wheel.focus({ preventScroll: true });
   busy = false;
+}
+const slot = document.querySelector<HTMLElement>('#card-slot')!;
+// Slide and fade the wrapper, never the 3D card itself: opacity on a
+// preserve-3d element flattens it and shows the front mirrored.
+async function slide(frames: Keyframe[], duration: number, easing: string) {
+  const anim = slot.animate(frames, { duration: reduced ? 1 : duration, easing, fill: 'forwards' });
+  await anim.finished.catch(() => {});
+  return anim;
 }
 async function step(dir: 1 | -1) {
   if (busy || openIndex < 0) return;
   busy = true;
   const prev = openIndex;
   const next = ((prev + dir) % N + N) % N;
-  lastAnim?.cancel();
-  const base = flipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
-  await animate([{ transform: base, opacity: 1 }, { transform: `translateX(${-dir * 46}vw) rotate(${-dir * 9}deg) ${base}`, opacity: 0 }], 300, 'cubic-bezier(.5, 0, .75, 0)');
+  const out = await slide([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 46}vw) rotate(${-dir * 9}deg)`, opacity: 0 }], 300, 'cubic-bezier(.5, 0, .75, 0)');
   els[prev].classList.remove('is-out');
   els[next].classList.add('is-out');
   openIndex = next; target = Math.round(target) + dir;
   const card = cards[next];
   contentFace(faceFront, frontFace(card));
   if (flipped) contentFace(faceBack, messageFace(card)); else artFace(faceBack, card);
-  lastAnim = await animate([{ transform: `translateX(${dir * 46}vw) rotate(${dir * 9}deg) ${base}`, opacity: 0 }, { transform: base, opacity: 1 }], 460);
+  const back = await slide([{ transform: `translateX(${dir * 46}vw) rotate(${dir * 9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 460, ease);
+  out.cancel(); back.cancel();
   touch();
   busy = false;
 }
