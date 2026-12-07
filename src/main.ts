@@ -80,9 +80,7 @@ const deck = mountDeck(cards, {
 });
 const toList = () => { location.hash = compactLayout.matches || !lastCard ? 'list' : lastCard; };
 listButton.addEventListener('click', toList);
-deckButton.addEventListener('click', () => { location.hash = 'deck'; });
-document.querySelector('#deck-view-list')!.addEventListener('click', toList);
-document.querySelector('#deck-view-deck')!.addEventListener('click', () => deck.focus());
+deckButton.addEventListener('click', () => { if (isDeckRoute(location.hash.slice(1))) deck.focus(); else location.hash = 'deck'; });
 if (!cards.length) {
   const empty = document.createElement('p'); empty.className = 'deck-empty';
   empty.textContent = 'No postcards yet. Something will arrive along the way.';
@@ -124,6 +122,8 @@ for (const card of cards) {
 }
 let dealNext = true;
 function showDeck(route: string) {
+  listButton.setAttribute('aria-pressed', 'false');
+  deckButton.setAttribute('aria-pressed', 'true');
   deckView.hidden = false;
   collection.hidden = true;
   document.body.classList.add('deck-active');
