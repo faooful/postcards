@@ -79,7 +79,7 @@ body.is-open .deck-caption, body.is-open .deck-hint { opacity: 0; }
 @media (max-width: 640px) {
   .deck-view { font-size: 16px; }
   .deck-switch button { min-height: 44px; font-size: 16px; }
-  .deck-header { padding: 14px 18px; gap: 1em; }
+  .deck-header { padding: 10px 18px; gap: 1em; align-items: center; }
   .deck-sub { display: none; }
   .deck-caption { bottom: 64px; }
 }
