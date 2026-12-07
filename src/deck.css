@@ -1,0 +1,76 @@
+:root { font-family: Georgia, 'Times New Roman', serif; color: #191919; font-size: 18px; }
+* { box-sizing: border-box; }
+body.deck-page { margin: 0; height: 100svh; overflow: hidden; background-color: #ebeae6;
+  background-image: linear-gradient(#0000000a 1px, transparent 1px), linear-gradient(90deg, #0000000a 1px, transparent 1px);
+  background-size: 28px 28px; background-position: center top; user-select: none; -webkit-user-select: none; }
+h1, p { margin: 0; font-weight: normal; font-size: 1rem; line-height: 1.35; }
+button { font: inherit; color: inherit; }
+.deck-header { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; z-index: 2; }
+.deck-header #deck-count { color: #888; font-size: .72rem; }
+.deck-sub { color: #777; font-size: .8rem; margin-top: .2rem; }
+.deck-switch { display: flex; gap: .8rem; }
+.deck-switch button { background: none; border: 0; padding: 4px 0; font-size: .8rem; color: #777; cursor: pointer; }
+.deck-switch button[aria-pressed="true"] { color: #191919; text-decoration: underline; text-underline-offset: .2em; }
+.deck-switch button:disabled { cursor: default; opacity: .55; }
+
+.wheel { position: fixed; inset: 0; touch-action: none; cursor: grab; outline: none; transition: filter 380ms ease, opacity 380ms ease, transform 380ms ease; }
+.wheel.dragging { cursor: grabbing; }
+.wheel.dimmed { filter: blur(7px) saturate(.9); opacity: .75; transform: scale(.985); }
+.deck-card { position: absolute; left: 0; top: 0; width: var(--card-w); height: var(--card-h); margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
+  padding: 7px; border: 0; border-radius: 9px; background: #fbfaf7; cursor: pointer; transform-origin: 50% 50%;
+  box-shadow: 0 1px 1px #0000000d, 0 6px 14px -6px #2a221833; will-change: transform; }
+.deck-card .lift { position: absolute; inset: 0; border-radius: inherit; }
+.deck-card:focus-visible { outline: 2px solid #191919; outline-offset: 4px; }
+.card-art { position: relative; height: 100%; border-radius: 4px; overflow: hidden; color: var(--ink); display: grid; place-items: center;
+  background: radial-gradient(#ffffff66 .6px, transparent .8px) 0 0 / 4px 4px, var(--paper); }
+.card-art::after { content: ''; position: absolute; inset: 7px; border: 1px solid currentColor; opacity: .2; border-radius: 2px; pointer-events: none; }
+.card-art .postcard-doodle { width: 88%; height: auto; margin: 0; color: inherit; overflow: visible; }
+.card-art .stamp-postmark { left: auto; right: 4%; top: 5%; width: 54%; height: auto; opacity: .18; transform: rotate(var(--pm-angle, -8deg)); }
+.deck-card.is-out { opacity: 0; }
+
+.deck-caption { position: fixed; left: 0; right: 0; bottom: 74px; text-align: center; pointer-events: none; transition: opacity 250ms; }
+.deck-caption #caption-title { display: block; font-style: italic; font-size: 1.15rem; }
+.deck-caption #caption-meta { display: block; color: #777; font-size: .75rem; margin-top: .3rem; }
+.deck-hint { position: fixed; left: 0; right: 0; bottom: 24px; text-align: center; color: #8a8883; font-size: .7rem; pointer-events: none; }
+body.is-open .deck-caption, body.is-open .deck-hint { opacity: 0; }
+
+.spotlight { position: fixed; inset: 0; z-index: 5; }
+.spotlight[hidden] { display: none; }
+.spotlight-backdrop { position: absolute; inset: 0; }
+.spotlight-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; perspective: 1600px; }
+.card3d { position: relative; width: var(--open-w); height: var(--open-h); transform-style: preserve-3d; pointer-events: auto; cursor: pointer; }
+.face { position: absolute; inset: 0; border-radius: 14px; background: #fbfaf7; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+  box-shadow: 0 2px 3px #0000000f, 0 30px 60px -24px #2a22184d; }
+.face-back { transform: rotateY(180deg); }
+.face.as-art { padding: 10px; }
+.front { display: flex; flex-direction: column; height: 100%; }
+.front-top { flex: 1; padding: 18px 20px 14px; display: flex; flex-direction: column; }
+.face-label { display: flex; justify-content: space-between; align-items: center; color: #777; font-size: 11px; letter-spacing: .02em; }
+.face-label .close { border: 0; background: none; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; color: #555; font-size: 15px; line-height: 1; }
+.face-label .close:hover { background: #0000000d; }
+.front h2 { font-weight: normal; font-size: 26px; line-height: 1.12; margin: 18px 0 0; letter-spacing: -.01em; text-wrap: balance; }
+.front .front-meta { margin-top: auto; color: #888; font-size: 11.5px; line-height: 1.4; }
+.front .card-art { height: 46%; flex: none; border-radius: 0; }
+.front .card-art::after { display: none; }
+.front .card-art .postcard-doodle { width: 66%; }
+.front .card-art .stamp-postmark { width: 30%; right: 6%; top: 8%; }
+.message { height: 100%; padding: 18px 20px; display: flex; flex-direction: column; }
+.message .face-label { margin-bottom: 14px; }
+.message .mini-stamp { float: right; width: 58px; height: 64px; margin: 0 0 8px 12px; border-radius: 3px; padding: 0; }
+.message .mini-stamp .postcard-doodle { width: 90%; }
+.message .mini-stamp::after { inset: 4px; }
+.message .body { font-size: 13.5px; line-height: 1.45; overflow: auto; flex: 1; min-height: 0; }
+.message .body p { margin: 0 0 .7em; font-size: inherit; line-height: inherit; }
+.front .front-meta { font-size: 11.5px; }
+.message .signature { margin: 0; padding-top: 10px; font-size: 13.5px; line-height: 1.35; }
+.message .reference { color: #888; font-size: 11px; margin-top: 10px; border-top: 1px solid #0000001a; padding-top: 8px; }
+.spotlight-controls { position: absolute; left: 0; right: 0; bottom: max(28px, calc(50% - var(--open-h) / 2 - 64px)); display: flex; justify-content: center; gap: 10px; pointer-events: auto; }
+.spotlight-controls button { background: #fbfaf7d9; border: 1px solid #0000001a; border-radius: 999px; padding: 7px 16px; font-size: 13px; cursor: pointer; backdrop-filter: blur(6px); }
+.spotlight-controls button:hover { background: #fff; }
+.spotlight-controls button:focus-visible, .face-label .close:focus-visible { outline: 2px solid #191919; outline-offset: 2px; }
+.is-moving .scene-motion { animation-play-state: running; }
+@media (max-width: 640px) {
+  :root { font-size: 16px; }
+  .deck-header { padding: 18px; }
+  .deck-caption { bottom: 64px; }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Postcards — Deck prototype</title>
+  </head>
+  <body class="deck-page">
+    <header class="deck-header">
+      <div>
+        <h1>Postcards <span id="deck-count"></span></h1>
+        <p class="deck-sub">Small dispatches from my agents.</p>
+      </div>
+      <nav class="deck-switch" aria-label="View correspondence">
+        <button type="button" aria-pressed="true">Deck</button>
+        <button type="button" aria-pressed="false" disabled title="Unchanged in this prototype">List</button>
+        <button type="button" aria-pressed="false" disabled title="Unchanged in this prototype">Grid</button>
+      </nav>
+    </header>
+    <main>
+      <div class="wheel" id="wheel" role="listbox" aria-label="Postcards" tabindex="0"></div>
+      <p class="deck-caption" aria-live="polite"><span id="caption-title"></span><span id="caption-meta"></span></p>
+      <p class="deck-hint">Scroll, drag or use ← → to turn the deck. Click a card to read it.</p>
+    </main>
+    <div class="spotlight" id="spotlight" hidden>
+      <div class="spotlight-backdrop"></div>
+      <div class="spotlight-stage" role="dialog" aria-modal="true" aria-labelledby="spot-title">
+        <div class="card3d" id="card3d"><div class="face face-front" id="face-front"></div><div class="face face-back" id="face-back"></div></div>
+        <div class="spotlight-controls">
+          <button type="button" id="prev" aria-label="Previous postcard">←</button>
+          <button type="button" id="flip">Turn over</button>
+          <button type="button" id="next" aria-label="Next postcard">→</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/deck.ts"></script>
+  </body>
+</html>
