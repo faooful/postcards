@@ -61,14 +61,17 @@ let geometry = { R: 900, step: 8, cx: 0, cy: 0, cardW: 132, cardH: 186 };
 function measure() {
   const vw = innerWidth, vh = innerHeight;
   const small = vw < 640;
-  const cardW = small ? 112 : vw > 1600 ? 150 : 132;
+  // Cards grow with the window, bounded by its shorter side, so a large
+  // screen gets a deck that fills it rather than a thin strip of cards.
+  const cardW = Math.round(small ? 112 : Math.min(Math.max(Math.min(vw * 0.145, vh * 0.21), 132), 270));
   const cardH = Math.round(cardW * 1.41);
-  const R = Math.max(vw * (small ? 1.05 : 0.78), small ? 420 : 820);
+  const R = Math.max(vw * (small ? 1.05 : 0.78), small ? 420 : cardW * 6.2);
   const step = (cardW * 1.24 / R) * 180 / Math.PI;
-  geometry = { R, step, cx: vw / 2, cy: vh * (small ? 0.44 : 0.45) + R, cardW, cardH };
+  geometry = { R, step, cx: vw / 2, cy: vh * (small ? 0.44 : 0.43) + R, cardW, cardH };
   document.documentElement.style.setProperty('--card-w', `${cardW}px`);
   document.documentElement.style.setProperty('--card-h', `${cardH}px`);
-  const openW = Math.min(small ? vw * 0.82 : 340, (vh - 150) / 1.42);
+  const openW = Math.min(small ? vw * 0.82 : Math.min(Math.max(cardW * 2.4, 340), 480), (vh - 150) / 1.42);
+  document.documentElement.style.setProperty('--u', `${openW / 340}px`);
   document.documentElement.style.setProperty('--open-w', `${openW}px`);
   document.documentElement.style.setProperty('--open-h', `${openW * 1.42}px`);
 }
@@ -94,10 +97,19 @@ function frame(now: number) {
     const el = els[i];
     if (Math.abs(angle) > 78) { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; continue; }
     el.style.visibility = '';
-    lifts[i] += ((hovered === i && openIndex < 0 ? 16 : 0) - lifts[i]) * 0.2;
-    el.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) translateY(${-lifts[i]}px)`;
+    lifts[i] += ((hovered === i && openIndex < 0 ? geometry.cardW * 0.12 : 0) - lifts[i]) * 0.2;
+    // Dealing in: each card rises into place, the centre first, then outwards.
+    let deal = 0;
+    if (dealStart >= 0) {
+      const t = Math.min(1, Math.max(0, (now - dealStart - Math.abs(angle / geometry.step) * 45) / 620));
+      deal = 1 - (1 - t) ** 3;
+      el.style.opacity = t >= 1 ? '' : String(deal);
+    }
+    const rise = dealStart >= 0 ? (1 - deal) * geometry.cardH * 0.9 : 0;
+    el.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) translateY(${rise - lifts[i]}px)`;
     el.style.zIndex = String(1000 - Math.round(Math.abs(angle) * 10));
   }
+  if (dealStart >= 0 && now - dealStart > 620 + 45 * 12 + 200) { dealStart = -1; els.forEach(el => { el.style.opacity = ''; }); }
   const centre = ((Math.round(offset) % N) + N) % N;
   if (centre !== captioned && openIndex < 0) {
     captioned = centre;
@@ -109,6 +121,7 @@ function frame(now: number) {
   if (active) requestAnimationFrame(frame); else running = false;
 }
 let running = false;
+let dealStart = -1;
 
 const touch = () => { lastInteraction = performance.now(); };
 let snapTimer = 0;
@@ -340,10 +353,11 @@ function reset() {
   openIndex = -1; flipped = false; busy = false; captioned = -1;
 }
 return {
-  show() {
+  show(deal = false) {
     if (active || !N) return;
     active = true;
     measure();
+    if (deal && !reduced) { dealStart = performance.now(); els.forEach(el => { el.style.opacity = '0'; }); }
     if (!running) { running = true; requestAnimationFrame(frame); }
   },
   hide() { reset(); active = false; },

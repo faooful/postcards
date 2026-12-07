@@ -122,13 +122,15 @@ for (const card of cards) {
   item.append(link);
   index.append(item);
 }
+let dealNext = true;
 function showDeck(route: string) {
   deckView.hidden = false;
   collection.hidden = true;
   document.body.classList.add('deck-active');
   disposeStamps(letter);
   letter.replaceChildren();
-  deck.show();
+  deck.show(dealNext);
+  dealNext = false;
   const id = route.startsWith('deck/') ? route.slice(5) : '';
   if (id) deck.openById(id);
   else { deck.close(); document.title = 'Postcards'; }
@@ -140,6 +142,7 @@ function render() {
     route = route === 'grid' ? 'deck' : `deck/${route.slice(5)}`;
     history.replaceState(null, '', `${location.pathname}${location.search}#${route}`);
   }
+  document.documentElement.dataset.view = isDeckRoute(route) ? 'deck' : 'list';
   if (isDeckRoute(route)) { showDeck(route); return; }
   deck.hide();
   deckView.hidden = true;
@@ -229,6 +232,7 @@ async function changeRoute() {
   }
   const next = location.hash.slice(1);
   const listRoute = (route: string) => !isDeckRoute(route) && !route.startsWith('grid');
+  const renderedFrom = renderedRoute;
   const listChange = listRoute(renderedRoute) && listRoute(next) && renderedRoute !== next;
   const leavingDeck = isDeckRoute(renderedRoute) && !isDeckRoute(next);
   renderedRoute = next;
@@ -246,6 +250,23 @@ async function changeRoute() {
     focusSelectedPostcard = false;
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const switching = isDeckRoute(next) !== (isDeckRoute(renderedFrom) || renderedFrom.startsWith('grid'));
+  if (switching && !reduced) {
+    // Deck and List trade places: one view settles away as the other arrives,
+    // and the deck deals its cards back in.
+    dealNext = isDeckRoute(next);
+    if (document.startViewTransition) {
+      const root = document.documentElement;
+      root.dataset.switch = isDeckRoute(next) ? 'to-deck' : 'to-list';
+      const transition = document.startViewTransition(update);
+      activeTransition = transition;
+      void transition.finished.catch(() => {}).finally(() => {
+        delete root.dataset.switch;
+        if (activeTransition === transition) activeTransition = undefined;
+      });
+    } else update();
+    return;
+  }
   if (listChange && !reduced) {
     if (document.startViewTransition) {
       letter.style.setProperty('view-transition-name', 'list-correspondence');
