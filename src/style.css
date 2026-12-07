@@ -48,26 +48,17 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
 .view-switch button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 .reading-layout { display: grid; grid-template-columns: minmax(0, 21fr) minmax(0, 44fr); gap: 4.4%; }
 [hidden] { display: none !important; }
-#drawing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.8rem; align-items: center; }
-.drawing-tile { display: flex; justify-content: flex-start; align-items: center; min-height: 174px; text-decoration: none; border-radius: 3px; }
-.drawing-tile:hover { background: #fafaf8; }
-.drawing-tile .postcard-doodle { width: 180px; margin: 0; }
 .back-to-grid { display: inline-block; font-size: .75rem; color: #777; margin-bottom: 1.3rem; }
 @media (max-width: 1000px) { .reading-layout { grid-template-columns: minmax(0, 25fr) minmax(0, 44fr); } }
 @media (max-width: 760px) {
  .reading-layout { display: block; }
- #drawing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
- .drawing-tile { min-height: 150px; }
- .drawing-tile .postcard-doodle { width: 150px; }
 }
 
 .reading-layout.grid-detail { display: block; }
 .grid-detail #letter { max-width: 38em; }
 
-#grid-heading { color: #777; margin-bottom: 1.35rem; }
-#grid-count { font-size: .75rem; }
 
-.archive h2, #grid-heading { margin-bottom: .35rem; }
+.archive h2 { margin-bottom: .35rem; }
 
 
 
@@ -78,11 +69,10 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
   .introduction { min-height: 0; height: 100%; padding-bottom: 24px; }
   .colophon { margin-top: 1rem; }
   .correspondence { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-  #grid-header { flex: none; }
+  #detail-header { flex: none; }
   .reading-layout { flex: 1; min-height: 0; overflow: hidden; }
-  .archive, #letter, #drawing-grid { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+  .archive, #letter { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
   .archive { padding: 5px 5px 24px; margin: -5px -5px 0; }
-  #drawing-grid { flex: 1; align-content: start; padding: 5px 5px 24px; }
   .reading-layout.grid-detail { display: flex; flex-direction: column; }
   .grid-detail #letter { flex: 1; }
 }
@@ -114,9 +104,7 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
 .postcard-stamp .postcard-doodle { width: 100%; max-width: 100%; margin: 0; color: inherit; overflow: visible; }
 .is-moving > .stamp-artwork { will-change: transform; }
 
-.drawing-tile .postcard-stamp { margin: 0; }
-.drawing-tile:hover { background: none; }
-.drawing-tile:focus-visible .postcard-stamp, .postcard-stamp:focus-visible { --tilt-x: 2deg; --tilt-y: -3deg; filter: drop-shadow(1px 2px 3px #33281912); }
+.postcard-stamp:focus-visible { --tilt-x: 2deg; --tilt-y: -3deg; filter: drop-shadow(1px 2px 3px #33281912); }
 .postcard-stamp:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) {
   .postcard-stamp:hover { filter: drop-shadow(1px 2px 3px #33281912); }
@@ -144,7 +132,6 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
 @keyframes scene-tick { 0%, 5% { transform: rotate(0deg); } 95%, 100% { transform: rotate(26deg); } }
 @keyframes scene-tail { 0%, 5% { transform: rotate(0deg); } 95%, 100% { transform: rotate(-16deg); } }
 @media (max-width: 760px) {
-  .drawing-tile { min-height: 150px; }
   .postcard-stamp { height: 150px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -156,8 +143,6 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
 #letter > .postcard-stamp { margin-top: 12px; }
 
 /* Match the reading view’s 12px top inset and flush left content edge. */
-#drawing-grid { column-gap: 1rem; padding: 12px 0; }
-.drawing-tile { padding: 0; }
 @media (max-width: 400px) { .postcard-stamp { width: 128px; } }
 
 .postcard-stamp.is-tilting { transition: transform 80ms ease-out, filter 220ms ease; }
@@ -179,7 +164,7 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
   margin-inline: -12px;
   padding-inline: 12px;
 }
-#letter, #drawing-grid {
+#letter {
   margin-inline: -12px;
   padding-inline: 12px;
 }
@@ -214,7 +199,6 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
   .view-switch button, #toggle-introduction { min-height: 44px; font-size: 16px; }
   .view-switch { column-gap: 1rem; margin-bottom: 1rem; }
   .back-to-grid { min-height: 44px; padding-block: 12px; font-size: 16px; }
-  #drawing-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); row-gap: 1.5rem; }
 }
 /* Phone: compact archive followed by the full-width postcard. */
 @media (max-width: 640px) {
@@ -232,7 +216,6 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
 }
 @media (max-width: 400px) {
   .collection { padding: 16px; }
-  #drawing-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
 }
 
 /* On compact screens the archive is a destination, not a panel above a letter. */
@@ -240,3 +223,7 @@ li a:hover > span:first-child, li a[aria-current] > span:first-child { text-deco
   .reading-layout { display: block; }
   #index { max-height: none; overflow: visible; }
 }
+
+/* Compact reading header, shown when the archive list is hidden. */
+#detail-header h2 { color: #777; margin-bottom: .35rem; }
+#detail-count { font-size: .75rem; }

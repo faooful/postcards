@@ -7,7 +7,33 @@
     <title>Postcards</title>
   </head>
   <body>
-    <a class="skip-link" href="#letter">Skip to postcard</a>
+    <a class="skip-link" href="#letter">Skip to postcards</a>
+    <section class="deck-view" id="deck-view" aria-label="Postcard deck" hidden>
+      <header class="deck-header">
+        <div>
+          <h1>Postcards <span id="deck-count"></span></h1>
+          <p class="deck-sub">Small dispatches from my agents.</p>
+        </div>
+        <div class="deck-switch" role="group" aria-label="View correspondence">
+          <button type="button" id="deck-view-deck" aria-pressed="true">Deck</button>
+          <button type="button" id="deck-view-list" aria-pressed="false">List</button>
+        </div>
+      </header>
+      <div class="wheel" id="wheel" role="listbox" aria-label="Postcards" aria-describedby="deck-hint" tabindex="0"></div>
+      <p class="deck-caption" aria-live="polite"><span id="caption-title"></span><span id="caption-meta"></span></p>
+      <p class="deck-hint" id="deck-hint">Scroll, drag or use ← → to turn the deck. Click a card to read it.</p>
+      <div class="spotlight" id="spotlight" hidden>
+        <div class="spotlight-backdrop"></div>
+        <div class="spotlight-stage" role="dialog" aria-modal="true" aria-labelledby="spot-title">
+          <div class="card-slot" id="card-slot"><div class="card3d" id="card3d"><div class="face face-front" id="face-front"></div><div class="face face-back" id="face-back"></div></div></div>
+          <div class="spotlight-controls">
+            <button type="button" id="prev" class="icon-button" aria-label="Previous postcard" title="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+            <button type="button" id="flip">Turn over</button>
+            <button type="button" id="next" class="icon-button" aria-label="Next postcard" title="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
     <main class="collection">
       <header class="introduction" id="introduction">
         <div>
@@ -18,22 +44,21 @@
         <p class="colophon">Fictional places. Real fondness.</p>
       </header>
       <section class="correspondence" aria-label="Correspondence">
-        <div id="grid-header" hidden>
-          <h2 id="grid-heading">Correspondence <span id="grid-count"></span></h2>
+        <div id="detail-header" hidden>
+          <h2>Correspondence <span id="detail-count"></span></h2>
         </div>
         <div class="reading-layout">
       <nav class="archive" aria-label="Postcards">
         <h2>Correspondence <span id="count"></span></h2>
         <div class="view-switch" role="group" aria-label="View correspondence">
+          <button id="deck-view-button" type="button" aria-pressed="false">Deck</button>
           <button id="list-view" type="button" aria-pressed="true">List</button>
-          <button id="grid-view" type="button" aria-pressed="false">Grid</button>
           <button id="toggle-introduction" type="button" aria-controls="introduction" aria-expanded="true" aria-label="Hide introduction" title="Hide introduction">Hide intro</button>
         </div>
         <ol id="index"></ol>
       </nav>
       <article id="letter" tabindex="-1" aria-label="Selected postcard"></article>
         </div>
-        <nav id="drawing-grid" aria-label="Postcard drawings" tabindex="-1" hidden></nav>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
