@@ -1,8 +1,6 @@
 :root { font-family: Georgia, 'Times New Roman', serif; color: #191919; font-size: 18px; }
 * { box-sizing: border-box; }
-body.deck-page { margin: 0; height: 100svh; overflow: hidden; background-color: #ebeae6;
-  background-image: linear-gradient(#0000000a 1px, transparent 1px), linear-gradient(90deg, #0000000a 1px, transparent 1px);
-  background-size: 28px 28px; background-position: center top; user-select: none; -webkit-user-select: none; }
+body.deck-page { margin: 0; height: 100svh; overflow: hidden; background: #fff; user-select: none; -webkit-user-select: none; }
 h1, p { margin: 0; font-weight: normal; font-size: 1rem; line-height: 1.35; }
 button { font: inherit; color: inherit; }
 .deck-header { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; z-index: 2; }
@@ -15,10 +13,10 @@ button { font: inherit; color: inherit; }
 
 .wheel { position: fixed; inset: 0; touch-action: none; cursor: grab; outline: none; transition: filter 380ms ease, opacity 380ms ease, transform 380ms ease; }
 .wheel.dragging { cursor: grabbing; }
-.wheel.dimmed { filter: blur(7px) saturate(.9); opacity: .75; transform: scale(.985); }
+.wheel.dimmed { filter: blur(7px) saturate(.9); opacity: .6; transform: scale(.985); }
 .deck-card { position: absolute; left: 0; top: 0; width: var(--card-w); height: var(--card-h); margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
   padding: 7px; border: 0; border-radius: 9px; background: #fbfaf7; cursor: pointer; transform-origin: 50% 50%;
-  box-shadow: 0 1px 1px #0000000d, 0 6px 14px -6px #2a221833; will-change: transform; }
+  box-shadow: 0 0 0 1px #0000000a, 0 1px 2px #00000012, 0 8px 18px -8px #2a22183d; will-change: transform; }
 .deck-card .lift { position: absolute; inset: 0; border-radius: inherit; }
 .deck-card:focus-visible { outline: 2px solid #191919; outline-offset: 4px; }
 .card-art { position: relative; height: 100%; border-radius: 4px; overflow: hidden; color: var(--ink); display: grid; place-items: center;
@@ -40,7 +38,7 @@ body.is-open .deck-caption, body.is-open .deck-hint { opacity: 0; }
 .spotlight-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; perspective: 1600px; }
 .card3d { position: relative; width: var(--open-w); height: var(--open-h); transform-style: preserve-3d; pointer-events: auto; cursor: pointer; }
 .face { position: absolute; inset: 0; border-radius: 14px; background: #fbfaf7; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
-  box-shadow: 0 2px 3px #0000000f, 0 30px 60px -24px #2a22184d; }
+  box-shadow: 0 0 0 1px #0000000a, 0 2px 4px #00000012, 0 30px 60px -24px #2a221859; }
 .face-back { transform: rotateY(180deg); }
 .face.as-art { padding: 10px; }
 .front { display: flex; flex-direction: column; height: 100%; }
