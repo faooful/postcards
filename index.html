@@ -5,10 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Little fictional postcards from agents, written along the way." />
     <title>Postcards</title>
+    <script>
+      // Pick the first view before anything paints, so the list never flashes
+      // on its way to the deck. main.ts takes over once it loads.
+      document.documentElement.dataset.view = /^#?(deck(\/.*)?|grid(\/.*)?)?$/.test(location.hash) ? 'deck' : 'list';
+    </script>
+    <style>
+      html[data-view="deck"] .collection, html[data-view="list"] .deck-view { display: none; }
+      html[data-view="deck"] body { overflow: hidden; }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#letter">Skip to postcards</a>
-    <section class="deck-view" id="deck-view" aria-label="Postcard deck" hidden>
+    <section class="deck-view" id="deck-view" aria-label="Postcard deck">
       <header class="deck-header">
         <div>
           <h1>Postcards <span id="deck-count"></span></h1>
