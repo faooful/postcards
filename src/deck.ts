@@ -1,26 +1,16 @@
-import './style.css';
-import './deck.css';
 import { renderArtwork } from './artwork';
 import { postmark } from './postmark';
 import { seedHash } from './doodle-theme';
-import { parsePostcard, inlineTokens } from '../scripts/postcard.mjs';
+import { inlineTokens } from '../scripts/postcard.mjs';
 
-type Card = { artwork?: string; id: string; title: string; date: string; sender: string; created: string; reference: string; body: string };
-const sources = import.meta.glob('../postcards/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const cards: Card[] = [];
-for (const [path, source] of Object.entries(sources)) {
-  try { cards.push({ ...parsePostcard(source), id: path.split('/').pop()!.replace(/\.md$/, '') }); } catch { /* skip invalid */ }
-}
-cards.sort((a, b) => (b.created || b.date).localeCompare(a.created || a.date) || b.id.localeCompare(a.id));
-
+export type DeckCard = { artwork?: string; id: string; title: string; date: string; sender: string; reference: string; body: string };
+type Card = DeckCard;
 const palettes = [
   ['#e5ebdf', '#465b43'], ['#e3eaf0', '#40596e'], ['#f0e2df', '#79514f'],
   ['#f3edcf', '#6d6033'], ['#eae4ef', '#645471'], ['#f1eade', '#6c5943'],
 ];
 const signoffs = ['Yours,', 'With fondness,', 'Until next time,', 'Warmly,', 'With a little wonder,', 'From somewhere quiet,', 'With good wishes,', 'Till we meet again,'];
 const formatDate = (date: string) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(date));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const N = cards.length;
 
 function art(card: Card, withPostmark = true) {
   const el = document.createElement('div');
@@ -37,9 +27,16 @@ function art(card: Card, withPostmark = true) {
   return el;
 }
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** The deck: every postcard on a turning arc, opened one at a time. */
+export function mountDeck(cards: Card[], hooks: { onOpen(id: string): void; onClose(): void }) {
+const N = cards.length;
+let reduced = reducedMotion.matches;
+reducedMotion.addEventListener('change', () => { reduced = reducedMotion.matches; });
+let active = false;
 /* ---------- Wheel ---------- */
 const wheel = document.querySelector<HTMLElement>('#wheel')!;
-document.querySelector('#deck-count')!.textContent = `(${N})`;
 const els = cards.map((card, i) => {
   const button = document.createElement('div');
   button.className = 'deck-card';
@@ -75,8 +72,7 @@ function measure() {
   document.documentElement.style.setProperty('--open-w', `${openW}px`);
   document.documentElement.style.setProperty('--open-h', `${openW * 1.42}px`);
 }
-measure();
-addEventListener('resize', measure);
+addEventListener('resize', () => { if (active) measure(); });
 
 const wrap = (d: number) => ((d % N) + N + N / 2) % N - N / 2;
 function place(i: number, off: number) {
@@ -110,9 +106,9 @@ function frame(now: number) {
     els.forEach((el, i) => el.setAttribute('aria-selected', String(i === centre)));
     wheel.setAttribute('aria-activedescendant', `card-${centre}`);
   }
-  requestAnimationFrame(frame);
+  if (active) requestAnimationFrame(frame); else running = false;
 }
-requestAnimationFrame(frame);
+let running = false;
 
 const touch = () => { lastInteraction = performance.now(); };
 let snapTimer = 0;
@@ -131,7 +127,7 @@ wheel.addEventListener('pointerdown', event => {
   touch();
 });
 addEventListener('pointermove', event => {
-  if (!dragging) return;
+  if (!dragging || !active) return;
   const dx = event.clientX - lastX;
   if (Math.abs(dx) > 0 || dragMoved) {
     if (!dragMoved && Math.abs(event.clientX - lastX) < 4) return;
@@ -250,6 +246,7 @@ async function open(i: number) {
   wheel.classList.add('dimmed');
   // Spin the deck behind the blur so the card returns to the top of the arc.
   target = Math.round(offset + wrap(i - offset));
+  hooks.onOpen(card.id);
   lastAnim?.cancel();
   lastAnim = await animate([{ transform: start }, { transform: 'translate(0,0) rotate(0deg) scale(1) rotateY(0deg)' }], 720);
   flipButton.textContent = 'Turn over';
@@ -278,6 +275,7 @@ async function closeCard() {
   if (flipped) { artFace(faceFront, card); endSpin = 360; } else artFace(faceBack, card);
   wheel.classList.remove('dimmed');
   document.body.classList.remove('is-open');
+  hooks.onClose();
   const current = `rotateY(${flipped ? 180 : 0}deg)`;
   lastAnim?.cancel();
   lastAnim = await animate([{ transform: current }, { transform: fromWheel(i, endSpin) }], 520, 'cubic-bezier(.5, 0, .2, 1)');
@@ -308,6 +306,7 @@ async function step(dir: 1 | -1) {
   els[next].classList.add('is-out');
   openIndex = next; target = Math.round(target) + dir;
   const card = cards[next];
+  hooks.onOpen(card.id);
   contentFace(faceFront, frontFace(card));
   if (flipped) contentFace(faceBack, messageFace(card)); else artFace(faceBack, card);
   const back = await slide([{ transform: `translateX(${dir * 46}vw) rotate(${dir * 9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 460, ease);
@@ -322,10 +321,42 @@ document.querySelector('#next')!.addEventListener('click', () => void step(1));
 spotlight.querySelector('.spotlight-backdrop')!.addEventListener('click', () => void closeCard());
 spotlight.querySelector('.spotlight-stage')!.addEventListener('click', event => { if (event.target === event.currentTarget) void closeCard(); });
 addEventListener('keydown', event => {
-  if (openIndex < 0) return;
+  if (!active || openIndex < 0) return;
   if (event.key === 'Escape') void closeCard();
   else if (event.key === 'ArrowRight') void step(1);
   else if (event.key === 'ArrowLeft') void step(-1);
   else if ((event.key === ' ' || event.key === 'Enter') && document.activeElement === document.body) { event.preventDefault(); void flip(); }
 });
 if (matchMedia('(pointer: coarse)').matches) document.querySelector('.deck-hint')!.textContent = 'Swipe to turn the deck. Tap a card to read it.';
+
+/** Instantly hand an open card back to the deck, without animation. */
+function reset() {
+  if (openIndex < 0) return;
+  lastAnim?.cancel();
+  els[openIndex].classList.remove('is-out');
+  spotlight.hidden = true;
+  wheel.classList.remove('dimmed');
+  document.body.classList.remove('is-open');
+  openIndex = -1; flipped = false; busy = false; captioned = -1;
+}
+return {
+  show() {
+    if (active || !N) return;
+    active = true;
+    measure();
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  },
+  hide() { reset(); active = false; },
+  focus() { wheel.focus({ preventScroll: true }); },
+  openById(id: string) {
+    const i = cards.findIndex(card => card.id === id);
+    if (i < 0 || openIndex === i) return;
+    if (openIndex >= 0) reset();
+    offset = target = Math.round(offset + wrap(i - offset));
+    touch();
+    requestAnimationFrame(() => void open(i));
+  },
+  close() { void closeCard(); },
+  get openId() { return openIndex >= 0 ? cards[openIndex].id : ''; },
+};
+}

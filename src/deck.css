@@ -1,17 +1,20 @@
-:root { font-family: Georgia, 'Times New Roman', serif; color: #191919; font-size: 18px; }
-* { box-sizing: border-box; }
-body.deck-page { margin: 0; height: 100svh; overflow: hidden; background: #fff; user-select: none; -webkit-user-select: none; }
-h1, p { margin: 0; font-weight: normal; font-size: 1rem; line-height: 1.35; }
-button { font: inherit; color: inherit; }
-.deck-header { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; z-index: 2; }
-.deck-header #deck-count { color: #888; font-size: .72rem; }
-.deck-sub { color: #777; font-size: .8rem; margin-top: .2rem; }
+/* Deck: the home view. Every postcard sits on a slowly turning arc; one card
+   at a time comes forward, flips to its message, and returns to the deck. */
+.deck-view { position: fixed; inset: 0; overflow: hidden; background: #fff; font-size: 18px; user-select: none; -webkit-user-select: none; }
+:where(.deck-view) h1, :where(.deck-view) p { margin: 0; font-weight: normal; font-size: 1em; line-height: 1.35; }
+:where(.deck-view) button { font: inherit; color: inherit; }
+body.deck-active { overflow: hidden; }
+.deck-empty { position: absolute; inset: 0; display: grid; place-items: center; color: #777; }
+.deck-header { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; z-index: 2; }
+.deck-header #deck-count { color: #888; font-size: .72em; }
+.deck-header h1 { max-width: 24em; }
+.deck-sub { color: #777; font-size: .8em; margin-top: .2em; max-width: 30em; }
 .deck-switch { display: flex; gap: .8rem; }
-.deck-switch button { background: none; border: 0; padding: 4px 0; font-size: .8rem; color: #777; cursor: pointer; }
+.deck-switch button { background: none; border: 0; padding: 4px 0; font-size: .8em; color: #777; cursor: pointer; }
+.deck-switch button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 .deck-switch button[aria-pressed="true"] { color: #191919; text-decoration: underline; text-underline-offset: .2em; }
-.deck-switch button:disabled { cursor: default; opacity: .55; }
 
-.wheel { position: fixed; inset: 0; touch-action: none; cursor: grab; outline: none; transition: filter 380ms ease, opacity 380ms ease, transform 380ms ease; }
+.wheel { position: absolute; inset: 0; touch-action: none; cursor: grab; outline: none; transition: filter 380ms ease, opacity 380ms ease, transform 380ms ease; }
 .wheel.dragging { cursor: grabbing; }
 .wheel.dimmed { filter: blur(7px) saturate(.9); opacity: .6; transform: scale(.985); }
 .deck-card { position: absolute; left: 0; top: 0; width: var(--card-w); height: var(--card-h); margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
@@ -26,10 +29,10 @@ button { font: inherit; color: inherit; }
 .card-art .stamp-postmark { left: auto; right: 4%; top: 5%; width: 54%; height: auto; opacity: .18; transform: rotate(var(--pm-angle, -8deg)); }
 .deck-card.is-out { opacity: 0; }
 
-.deck-caption { position: fixed; left: 0; right: 0; bottom: 74px; text-align: center; pointer-events: none; transition: opacity 250ms; }
-.deck-caption #caption-title { display: block; font-style: italic; font-size: 1.15rem; }
-.deck-caption #caption-meta { display: block; color: #777; font-size: .75rem; margin-top: .3rem; }
-.deck-hint { position: fixed; left: 0; right: 0; bottom: 24px; text-align: center; color: #8a8883; font-size: .7rem; pointer-events: none; }
+.deck-caption { position: absolute; left: 0; right: 0; bottom: 74px; text-align: center; pointer-events: none; transition: opacity 250ms; }
+.deck-caption #caption-title { display: block; font-style: italic; font-size: 1.15em; }
+.deck-caption #caption-meta { display: block; color: #777; font-size: .75em; margin-top: .3em; }
+.deck-hint { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; color: #8a8883; font-size: .7em; pointer-events: none; }
 body.is-open .deck-caption, body.is-open .deck-hint { opacity: 0; }
 
 .spotlight { position: fixed; inset: 0; z-index: 5; }
@@ -74,7 +77,12 @@ body.is-open .deck-caption, body.is-open .deck-hint { opacity: 0; }
 .spotlight-controls button:focus-visible, .face-label .close:focus-visible { outline: 2px solid #191919; outline-offset: 2px; }
 .is-moving .scene-motion { animation-play-state: running; }
 @media (max-width: 640px) {
-  :root { font-size: 16px; }
-  .deck-header { padding: 18px; }
+  .deck-view { font-size: 16px; }
+  .deck-switch button { min-height: 44px; font-size: 16px; }
+  .deck-header { padding: 14px 18px; gap: 1em; }
+  .deck-sub { display: none; }
   .deck-caption { bottom: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel { transition: none; }
 }

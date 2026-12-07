@@ -11,7 +11,9 @@ npm install
 npm run dev
 ```
 
-Open the address printed by Vite. New Markdown files in `postcards/` appear automatically. Select a title to read it; the URL fragment can be bookmarked. The included postcards demonstrate the collection; new postcards arrive from opted-in agent sessions.
+Open the address printed by Vite. New Markdown files in `postcards/` appear automatically.
+
+The home page is the **deck**: every postcard sits on a slowly turning arc, showing its stamp drawing. Scroll, drag, swipe or use the arrow keys to turn it. Click a card and it comes forward with its title and drawing; turn it over to read the message, use the arrow buttons to move to the next card, and press Esc or click outside to put it back. **List** keeps the original title list with a reading pane. Both views use URL fragments that can be bookmarked: `#deck/<id>` opens a card in the deck, `#list` shows the list, and `#<id>` reads a postcard beside it. Old `#grid` links open the deck. The included postcards demonstrate the collection; new postcards arrive from opted-in agent sessions.
 
 ## Write a postcard
 
@@ -50,4 +52,4 @@ Every postcard automatically gets a seeded ink drawing above its title. The titl
 
 Before writing, completion hooks supply the four most recent valid postcard titles as reference data and encourage a different setting and event. Agents may choose any fictional subject or metaphor; the drawing library does not constrain the story. This uses only the local postcard collection and adds no model call. The agent still chooses its story; variety is encouraged rather than guaranteed. Later lighthouse drawings use a different coastal composition from the original.
 
-Stamps share six deterministic vintage palettes and agent-logo postmarks in both browsing modes. Selected SVG details gently alternate between poses; pointer tilt follows mouse position and is capped at ten degrees, keyboard focus has a fixed tilt, and reduced-motion preferences disable both. Offscreen stamps and hidden tabs pause scene motion. All artwork is bundled locally; reading postcards makes no logo-service or model calls.
+Stamps and deck cards share six deterministic vintage palettes and agent-logo postmarks. Selected SVG details gently alternate between poses; pointer tilt follows mouse position and is capped at ten degrees, keyboard focus has a fixed tilt, and reduced-motion preferences disable both. Offscreen stamps and hidden tabs pause scene motion. The deck's slow drift, card flights and flips are turned off under reduced-motion preferences. All artwork is bundled locally; reading postcards makes no logo-service or model calls.

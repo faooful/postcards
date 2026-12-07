@@ -1,4 +1,6 @@
 import './style.css';
+import './deck.css';
+import { mountDeck } from './deck';
 import { createStamp, disposeStamps } from './stamp';
 import { seedHash } from './doodle-theme';
 import { parsePostcard, inlineTokens } from '../scripts/postcard.mjs';
@@ -15,10 +17,10 @@ cards.sort((a, b) => (b.created || b.date).localeCompare(a.created || a.date) ||
 const index = document.querySelector<HTMLOListElement>('#index')!;
 index.tabIndex = -1;
 const letter = document.querySelector<HTMLElement>('#letter')!;
-const grid = document.querySelector<HTMLElement>('#drawing-grid')!;
+const deckView = document.querySelector<HTMLElement>('#deck-view')!;
 const reading = document.querySelector<HTMLElement>('.reading-layout')!;
 const listButton = document.querySelector<HTMLButtonElement>('#list-view')!;
-const gridButton = document.querySelector<HTMLButtonElement>('#grid-view')!;
+const deckButton = document.querySelector<HTMLButtonElement>('#deck-view-button')!;
 const introductionButton = document.querySelector<HTMLButtonElement>('#toggle-introduction')!;
 const introduction = document.querySelector<HTMLElement>('#introduction')!;
 const collection = document.querySelector<HTMLElement>('.collection')!;
@@ -68,25 +70,30 @@ introductionButton.addEventListener('click', async () => {
 const compactLayout = matchMedia('(max-width: 760px)');
 let lastCard = cards[0]?.id || '';
 let focusSelectedPostcard = false;
-listButton.addEventListener('click', () => { location.hash = compactLayout.matches ? 'list' : lastCard; });
-gridButton.addEventListener('click', () => { location.hash = 'grid'; });
-for (const card of cards) {
-  const tile = document.createElement('a');
-  tile.href = `#grid/${card.id}`;
-  tile.className = 'drawing-tile';
-  tile.setAttribute('aria-label', `${card.title} — ${card.sender}`);
-  tile.title = card.title;
-  tile.append(createStamp(card));
-
-  grid.append(tile);
+// Routes: '' or #deck is the deck, #deck/<id> opens a card in it, #list is the
+// list, and #<id> reads a postcard beside the list. Old grid links still work.
+const isDeckRoute = (route: string) => route === '' || route === 'deck' || route.startsWith('deck/');
+const deckBase = () => `${location.pathname}${location.search}#deck`;
+const deck = mountDeck(cards, {
+  onOpen: id => { lastCard = id; history.replaceState(null, '', `${location.pathname}${location.search}#deck/${id}`); document.title = `${cards.find(c => c.id === id)?.title ?? 'Postcards'} — Postcards`; },
+  onClose: () => { history.replaceState(null, '', deckBase()); document.title = 'Postcards'; },
+});
+const toList = () => { location.hash = compactLayout.matches || !lastCard ? 'list' : lastCard; };
+listButton.addEventListener('click', toList);
+deckButton.addEventListener('click', () => { location.hash = 'deck'; });
+document.querySelector('#deck-view-list')!.addEventListener('click', toList);
+document.querySelector('#deck-view-deck')!.addEventListener('click', () => deck.focus());
+if (!cards.length) {
+  const empty = document.createElement('p'); empty.className = 'deck-empty';
+  empty.textContent = 'No postcards yet. Something will arrive along the way.';
+  deckView.append(empty);
 }
-if (!cards.length) grid.textContent = 'No postcards yet. Something will arrive along the way.';
 document.querySelector<HTMLAnchorElement>('.skip-link')!.addEventListener('click', event => {
   event.preventDefault();
-  (location.hash === '#grid' ? grid : letter.hidden ? index : letter).focus();
+  if (!deckView.hidden) deck.focus(); else (letter.hidden ? index : letter).focus();
 });
-document.querySelector('#count')!.textContent = cards.length ? `(${cards.length})` : '';
-document.querySelector('#grid-count')!.textContent = cards.length ? `(${cards.length})` : '';
+const count = cards.length ? `(${cards.length})` : '';
+for (const selector of ['#count', '#detail-count', '#deck-count']) document.querySelector(selector)!.textContent = count;
 const formatDate = (date: string) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(date));
 for (const card of cards) {
   const item = document.createElement('li');
@@ -115,34 +122,50 @@ for (const card of cards) {
   item.append(link);
   index.append(item);
 }
+function showDeck(route: string) {
+  deckView.hidden = false;
+  collection.hidden = true;
+  document.body.classList.add('deck-active');
+  disposeStamps(letter);
+  letter.replaceChildren();
+  deck.show();
+  const id = route.startsWith('deck/') ? route.slice(5) : '';
+  if (id) deck.openById(id);
+  else { deck.close(); document.title = 'Postcards'; }
+}
 function render() {
-  const route = location.hash.slice(1);
-  const gridDetail = route.startsWith('grid/');
-  const listOverview = route === 'list' || (compactLayout.matches && !route);
-  const mobileDetail = compactLayout.matches && !listOverview && route !== 'grid' && !gridDetail;
-  const id = gridDetail ? route.slice(5) : route === 'list' ? '' : route;
-  const isGrid = route === 'grid';
-  const gridMode = isGrid || gridDetail;
-  reading.classList.toggle('grid-detail', gridDetail || mobileDetail);
-  document.querySelector<HTMLElement>('.archive')!.hidden = gridDetail || mobileDetail;
-  grid.hidden = !isGrid;
-  const gridHeader = document.querySelector<HTMLElement>('#grid-header')!;
-  gridHeader.hidden = !(gridMode || mobileDetail);
+  let route = location.hash.slice(1);
+  // Grid was replaced by the deck; keep its links working.
+  if (route === 'grid' || route.startsWith('grid/')) {
+    route = route === 'grid' ? 'deck' : `deck/${route.slice(5)}`;
+    history.replaceState(null, '', `${location.pathname}${location.search}#${route}`);
+  }
+  if (isDeckRoute(route)) { showDeck(route); return; }
+  deck.hide();
+  deckView.hidden = true;
+  collection.hidden = false;
+  document.body.classList.remove('deck-active');
+  const listOverview = route === 'list';
+  const mobileDetail = compactLayout.matches && !listOverview;
+  const id = listOverview ? '' : route;
+  reading.classList.toggle('grid-detail', mobileDetail);
+  document.querySelector<HTMLElement>('.archive')!.hidden = mobileDetail;
+  const detailHeader = document.querySelector<HTMLElement>('#detail-header')!;
+  detailHeader.hidden = !mobileDetail;
   const viewSwitch = document.querySelector<HTMLElement>('.view-switch')!;
-  const destination = gridMode || mobileDetail ? gridHeader : document.querySelector<HTMLElement>('.archive')!;
+  const destination = mobileDetail ? detailHeader : document.querySelector<HTMLElement>('.archive')!;
   if (viewSwitch.parentElement !== destination) {
     const focused = document.activeElement;
     destination.querySelector('h2')!.after(viewSwitch);
-    if (focused === listButton || focused === gridButton || focused === introductionButton) (focused as HTMLElement).focus({ preventScroll: true });
+    if (focused === listButton || focused === deckButton || focused === introductionButton) (focused as HTMLElement).focus({ preventScroll: true });
   }
-  reading.hidden = isGrid;
   letter.hidden = compactLayout.matches && listOverview;
-  listButton.setAttribute('aria-pressed', String(!gridMode));
-  gridButton.setAttribute('aria-pressed', String(gridMode));
-  if (isGrid || (compactLayout.matches && listOverview)) {
+  listButton.setAttribute('aria-pressed', 'true');
+  deckButton.setAttribute('aria-pressed', 'false');
+  if (compactLayout.matches && listOverview) {
     disposeStamps(letter);
     letter.replaceChildren();
-    document.title = isGrid ? 'Postcards — Grid' : 'Postcards — List';
+    document.title = 'Postcards — List';
     return;
   }
   const card = id ? cards.find(c => c.id === id) : cards[0];
@@ -185,9 +208,9 @@ function render() {
   signature.className = 'signature';
   signature.append(document.createTextNode(signoff), document.createElement('br'), document.createTextNode(card.sender));
   letter.append(signature);
-  if (gridDetail || mobileDetail) {
+  if (mobileDetail) {
     const back = document.createElement('a');
-    back.href = gridDetail ? '#grid' : '#list'; back.className = 'back-to-grid'; back.textContent = 'Back to correspondence';
+    back.href = '#list'; back.className = 'back-to-grid'; back.textContent = 'Back to correspondence';
     letter.append(back);
   }
 }
@@ -205,24 +228,21 @@ async function changeRoute() {
     if (generation !== routeGeneration) return;
   }
   const next = location.hash.slice(1);
-  const listChange = !renderedRoute.startsWith('grid') && !next.startsWith('grid') && renderedRoute !== next;
-  const opening = renderedRoute === 'grid' && next.startsWith('grid/');
-  const closing = renderedRoute.startsWith('grid/') && next === 'grid';
-  const id = opening ? next.slice(5) : renderedRoute.slice(5);
-  const tile = Array.from(grid.querySelectorAll<HTMLAnchorElement>('a')).find(link => link.hash === `#grid/${id}`);
-  const gridStamp = tile?.querySelector<HTMLElement>('.postcard-stamp');
-  const source = opening ? gridStamp : letter.querySelector<HTMLElement>('.postcard-stamp');
+  const listRoute = (route: string) => !isDeckRoute(route) && !route.startsWith('grid');
+  const listChange = listRoute(renderedRoute) && listRoute(next) && renderedRoute !== next;
+  const leavingDeck = isDeckRoute(renderedRoute) && !isDeckRoute(next);
   renderedRoute = next;
   const update = () => {
     render();
-    if (opening || focusSelectedPostcard) letter.focus({ preventScroll: true });
-    if (closing) tile?.focus({ preventScroll: true });
+    if (focusSelectedPostcard) letter.focus({ preventScroll: true });
     if (compactLayout.matches && next === 'list') {
       const previousLink = Array.from(index.querySelectorAll<HTMLAnchorElement>('a')).find(link => link.dataset.id === lastCard);
       (previousLink ?? index).focus({ preventScroll: true });
       (previousLink ?? index).scrollIntoView({ block: 'nearest' });
     }
-    if ((opening || focusSelectedPostcard) && compactLayout.matches) letter.scrollIntoView({ block: 'start' });
+    if (focusSelectedPostcard && compactLayout.matches) letter.scrollIntoView({ block: 'start' });
+    if (leavingDeck) listButton.focus({ preventScroll: true });
+    if (isDeckRoute(next) && !next.startsWith('deck/')) deck.focus();
     focusSelectedPostcard = false;
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -245,33 +265,7 @@ async function changeRoute() {
     }
     return;
   }
-
-  if (!(opening || closing) || !source || !gridStamp || reduced || !document.startViewTransition) {
-    update();
-    if (opening && !reduced) letter.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
-    return;
-  }
-  const outgoing = opening ? grid : letter;
-  const incoming = opening ? letter : grid;
-  outgoing.style.setProperty('view-transition-name', 'correspondence');
-  source.style.setProperty('view-transition-name', 'selected-stamp');
-  let target: HTMLElement | null | undefined;
-  const transition = document.startViewTransition(() => {
-    update();
-    source.style.removeProperty('view-transition-name');
-    target = opening ? letter.querySelector<HTMLElement>('.postcard-stamp') : gridStamp;
-    target?.style.setProperty('view-transition-name', 'selected-stamp');
-    outgoing.style.removeProperty('view-transition-name');
-    incoming.style.setProperty('view-transition-name', 'correspondence');
-  });
-  activeTransition = transition;
-  void transition.finished.catch(() => {}).finally(() => {
-    source.style.removeProperty('view-transition-name');
-    target?.style.removeProperty('view-transition-name');
-    outgoing.style.removeProperty('view-transition-name');
-    incoming.style.removeProperty('view-transition-name');
-    if (activeTransition === transition) activeTransition = undefined;
-  });
+  update();
 }
 compactLayout.addEventListener('change', () => { activeTransition?.skipTransition(); render(); });
 window.addEventListener('hashchange', changeRoute);
